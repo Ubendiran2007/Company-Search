@@ -126,6 +126,7 @@ const StatusDonutChart = ({ data, total, darkMode }) => {
                 <li key={item.label}>
                   <button
                     type="button"
+                    aria-pressed={isSelected}
                     onMouseEnter={() => setActiveLabel(item.label)}
                     onMouseLeave={() => setActiveLabel(null)}
                     onFocus={() => setActiveLabel(item.label)}
@@ -142,6 +143,7 @@ const StatusDonutChart = ({ data, total, darkMode }) => {
                   >
                     <span className={`flex items-center gap-2.5 font-medium ${bodyTextClass}`}>
                       <span
+                        aria-hidden="true"
                         className="h-3 w-3 shrink-0 rounded-full"
                         style={{ backgroundColor: item.color }}
                       />

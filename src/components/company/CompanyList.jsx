@@ -43,7 +43,11 @@ const CompanyList = ({
             Search Results
           </h3>
 
-          <p className={`mt-1 text-xs sm:text-sm ${mutedTextClass}`}>
+          <p
+            role="status"
+            aria-live="polite"
+            className={`mt-1 text-xs sm:text-sm ${mutedTextClass}`}
+          >
             {totalMatches > 0 ? (
               <>
                 Showing{' '}

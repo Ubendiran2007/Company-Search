@@ -35,6 +35,7 @@ const CompanyCard = ({
   onViewDetails,
   isSaved = false,
   onToggleSave,
+  headingLevel = 'h4',
   darkMode,
 }) => {
   const cardClass = darkMode
@@ -45,6 +46,8 @@ const CompanyCard = ({
   const bodyTextClass = darkMode ? 'text-gray-200' : 'text-[#19352A]';
   const mutedTextClass = darkMode ? 'text-gray-400' : 'text-[#5A7065]';
   const dividerClass = darkMode ? 'border-[#294638]' : 'border-[#E8F3EC]';
+
+  const HeadingTag = headingLevel;
 
   return (
     <article
@@ -59,13 +62,13 @@ const CompanyCard = ({
                 : 'bg-[#E8F3EC] text-[#164E3B]'
             }`}
           >
-            <Building2 size={20} />
+            <Building2 size={20} aria-hidden="true" />
           </div>
 
           <div className="min-w-0 flex-1">
-            <h4 className={`break-words text-base font-bold sm:text-lg ${headingClass}`}>
+            <HeadingTag className={`break-words text-base font-bold sm:text-lg ${headingClass}`}>
               {company.name}
-            </h4>
+            </HeadingTag>
 
             <p className={`mt-1 break-all font-mono text-xs sm:text-sm ${mutedTextClass}`}>
               {company.company_number}
@@ -137,9 +140,10 @@ const CompanyCard = ({
         <button
           type="button"
           onClick={() => onViewDetails(company)}
+          aria-label={`View full details for ${company.name}`}
           className="inline-flex items-center gap-2 rounded-xl bg-[#164E3B] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#103D2E]"
         >
-          <Eye size={16} />
+          <Eye size={16} aria-hidden="true" />
           View Full Details
         </button>
 
@@ -147,8 +151,11 @@ const CompanyCard = ({
           <button
             type="button"
             onClick={() => onToggleSave(company)}
+            aria-pressed={isSaved}
             aria-label={
-              isSaved ? 'Remove from saved companies' : 'Save company'
+              isSaved
+                ? `Remove ${company.name} from saved companies`
+                : `Save ${company.name}`
             }
             className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
               isSaved
@@ -160,7 +167,11 @@ const CompanyCard = ({
                   : 'border-[#D7EADF] text-[#164E3B] hover:bg-[#E8F3EC]'
             }`}
           >
-            {isSaved ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
+            {isSaved ? (
+              <BookmarkCheck size={16} aria-hidden="true" />
+            ) : (
+              <Bookmark size={16} aria-hidden="true" />
+            )}
             {isSaved ? 'Saved' : 'Save'}
           </button>
         )}

@@ -122,6 +122,7 @@ const SearchBar = ({
               : undefined
           }
           aria-label="Search companies by name, previous name, CIN or LLPIN"
+          aria-describedby="search-input-help"
           value={search}
           onChange={(e) => handleInputChange(e.target.value)}
           onFocus={handleInputFocus}
@@ -161,7 +162,7 @@ const SearchBar = ({
       <div
         className={`mt-3.5 flex flex-wrap items-center justify-between gap-2 text-xs ${mutedTextClass}`}
       >
-        <p>
+        <p id="search-input-help">
           Search supports:{' '}
           <span className={`font-medium ${headingClass}`}>
             Company name · Previous name · CIN · LLPIN

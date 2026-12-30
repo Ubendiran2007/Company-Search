@@ -64,16 +64,19 @@ const TopCapitalTable = ({ companies, onViewDetails, darkMode }) => {
       ) : (
         <div className="mt-5 overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
+            <caption className="sr-only">
+              Top 5 companies ranked by paid-up capital
+            </caption>
             <thead>
               <tr
                 className={`border-b text-xs uppercase tracking-wider ${dividerClass} ${mutedTextClass}`}
               >
-                <th className="py-3 pr-3 font-semibold">Rank</th>
-                <th className="py-3 pr-4 font-semibold">Company</th>
-                <th className="py-3 pr-4 font-semibold">State</th>
-                <th className="py-3 pr-4 font-semibold">Status</th>
-                <th className="py-3 pr-4 font-semibold">Paid-up Capital</th>
-                <th className="py-3 text-right font-semibold">Action</th>
+                <th scope="col" className="py-3 pr-3 font-semibold">Rank</th>
+                <th scope="col" className="py-3 pr-4 font-semibold">Company</th>
+                <th scope="col" className="py-3 pr-4 font-semibold">State</th>
+                <th scope="col" className="py-3 pr-4 font-semibold">Status</th>
+                <th scope="col" className="py-3 pr-4 font-semibold">Paid-up Capital</th>
+                <th scope="col" className="py-3 text-right font-semibold">Action</th>
               </tr>
             </thead>
 
@@ -135,13 +138,14 @@ const TopCapitalTable = ({ companies, onViewDetails, darkMode }) => {
                     <button
                       type="button"
                       onClick={() => onViewDetails(company)}
+                      aria-label={`View full details for ${company.name}`}
                       className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition ${
                         darkMode
                           ? 'border-[#365744] text-[#A7D7B5] hover:bg-[#22392D]'
                           : 'border-[#D7EADF] text-[#164E3B] hover:bg-[#E8F3EC]'
                       }`}
                     >
-                      <Eye size={14} />
+                      <Eye size={14} aria-hidden="true" />
                       View
                     </button>
                   </td>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   BarChart3,
@@ -28,19 +28,21 @@ const NAV_ITEMS = [
 const Navbar = ({ darkMode, onToggleTheme, savedCount = 0 }) => {
   const { pathname } = useLocation();
   const [openPath, setOpenPath] = useState(null);
+  const menuButtonRef = useRef(null);
   const menuOpen = openPath === pathname;
 
   const closeMenu = () => setOpenPath(null);
   const toggleMenu = () =>
     setOpenPath((current) => (current === pathname ? null : pathname));
 
-  // Close mobile menu on Escape key
+  // Close mobile menu on Escape key and restore focus to toggle
   useEffect(() => {
     if (!menuOpen) return;
 
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
         setOpenPath(null);
+        menuButtonRef.current?.focus();
       }
     };
 
@@ -119,6 +121,7 @@ const Navbar = ({ darkMode, onToggleTheme, savedCount = 0 }) => {
           <ThemeToggle darkMode={darkMode} onToggle={onToggleTheme} />
 
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={toggleMenu}
             aria-label={

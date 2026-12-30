@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Bookmark,
   BookmarkCheck,
@@ -15,6 +15,9 @@ import {
 } from 'lucide-react';
 import { formatCapital } from '../../utils/formatters';
 
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 const CompanyDetailsModal = ({
   company,
   onClose,
@@ -22,24 +25,69 @@ const CompanyDetailsModal = ({
   onToggleSave,
   darkMode,
 }) => {
-  const [copied, setCopied] = useState(false);
+  const [copiedId, setCopiedId] = useState(null);
+  const dialogRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const previousFocusRef = useRef(null);
+
+  const copied = Boolean(company && copiedId === company.company_number);
 
   useEffect(() => {
     if (!company) return;
 
+    previousFocusRef.current = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    // Move focus into the dialog on open
+    closeButtonRef.current?.focus();
+
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         onClose();
+        return;
+      }
+
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusable = [
+          ...dialogRef.current.querySelectorAll(FOCUSABLE_SELECTOR),
+        ];
+
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (event.shiftKey) {
+          if (
+            document.activeElement === first ||
+            !dialogRef.current.contains(document.activeElement)
+          ) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (
+          document.activeElement === last ||
+          !dialogRef.current.contains(document.activeElement)
+        ) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', handleKeyDown);
 
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', handleKeyDown);
+      if (
+        previousFocusRef.current &&
+        typeof previousFocusRef.current.focus === 'function'
+      ) {
+        previousFocusRef.current.focus();
+      }
     };
   }, [company, onClose]);
 
@@ -53,10 +101,19 @@ const CompanyDetailsModal = ({
     : 'border-[#E8F3EC] bg-[#F7FAF8]';
 
   const details = [
-    { label: 'CIN / LLPIN', value: company.company_number, icon: Hash, copyable: true },
+    {
+      label: 'CIN / LLPIN',
+      value: company.company_number,
+      icon: Hash,
+      copyable: true,
+    },
     { label: 'Status', value: company.status, icon: ShieldCheck },
     { label: 'State', value: company.state, icon: MapPin },
-    { label: 'Incorporation Date', value: company.incorporated, icon: CalendarDays },
+    {
+      label: 'Incorporation Date',
+      value: company.incorporated,
+      icon: CalendarDays,
+    },
     {
       label: 'Paid-up Capital',
       value: formatCapital(company.paid_up_capital_inr),
@@ -69,8 +126,12 @@ const CompanyDetailsModal = ({
   const handleCopyNumber = async () => {
     try {
       await navigator.clipboard.writeText(company.company_number);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      setCopiedId(company.company_number);
+      setTimeout(() => {
+        setCopiedId((current) =>
+          current === company.company_number ? null : current
+        );
+      }, 1800);
     } catch {
       // Clipboard API unavailable
     }
@@ -82,6 +143,7 @@ const CompanyDetailsModal = ({
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="company-modal-title"
@@ -96,7 +158,7 @@ const CompanyDetailsModal = ({
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 items-start gap-3.5">
             <div className="shrink-0 rounded-2xl bg-[#164E3B] p-3 text-white">
-              <Building2 size={22} />
+              <Building2 size={22} aria-hidden="true" />
             </div>
 
             <div className="min-w-0">
@@ -114,16 +176,17 @@ const CompanyDetailsModal = ({
           </div>
 
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            aria-label="Close details"
+            aria-label={`Close details for ${company.name}`}
             className={`shrink-0 rounded-full p-2 transition ${
               darkMode
                 ? 'text-gray-300 hover:bg-[#22392D]'
                 : 'text-gray-500 hover:bg-[#E8F3EC]'
             }`}
           >
-            <X size={20} />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
 
@@ -140,7 +203,7 @@ const CompanyDetailsModal = ({
               <p
                 className={`inline-flex items-center gap-1.5 text-xs font-medium ${mutedTextClass}`}
               >
-                <Icon size={13} className="text-[#78A98A]" />
+                <Icon size={13} aria-hidden="true" className="text-[#78A98A]" />
                 {label}
               </p>
 
@@ -157,7 +220,11 @@ const CompanyDetailsModal = ({
                   <button
                     type="button"
                     onClick={handleCopyNumber}
-                    aria-label="Copy CIN or LLPIN"
+                    aria-label={
+                      copied
+                        ? 'CIN or LLPIN copied to clipboard'
+                        : `Copy CIN or LLPIN ${value}`
+                    }
                     title={copied ? 'Copied!' : 'Copy CIN / LLPIN'}
                     className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium transition ${
                       darkMode
@@ -167,12 +234,12 @@ const CompanyDetailsModal = ({
                   >
                     {copied ? (
                       <>
-                        <Check size={12} />
+                        <Check size={12} aria-hidden="true" />
                         Copied
                       </>
                     ) : (
                       <>
-                        <Copy size={12} />
+                        <Copy size={12} aria-hidden="true" />
                         Copy
                       </>
                     )}
@@ -183,12 +250,23 @@ const CompanyDetailsModal = ({
           ))}
         </div>
 
+        {/* Live screen-reader feedback */}
+        <p role="status" aria-live="polite" className="sr-only">
+          {copied ? `${company.company_number} copied to clipboard.` : ''}
+        </p>
+
         {/* Footer actions */}
         <div className="mt-7 flex flex-col gap-3 sm:flex-row">
           {onToggleSave && (
             <button
               type="button"
               onClick={() => onToggleSave(company)}
+              aria-pressed={isSaved}
+              aria-label={
+                isSaved
+                  ? `Remove ${company.name} from saved companies`
+                  : `Save ${company.name} to bookmarks`
+              }
               className={`inline-flex items-center justify-center gap-2 rounded-xl border px-5 py-3 text-sm font-semibold transition sm:flex-1 ${
                 isSaved
                   ? darkMode
@@ -199,7 +277,11 @@ const CompanyDetailsModal = ({
                     : 'border-[#D7EADF] text-[#164E3B] hover:bg-[#E8F3EC]'
               }`}
             >
-              {isSaved ? <BookmarkCheck size={18} /> : <Bookmark size={18} />}
+              {isSaved ? (
+                <BookmarkCheck size={18} aria-hidden="true" />
+              ) : (
+                <Bookmark size={18} aria-hidden="true" />
+              )}
               {isSaved ? 'Saved in Bookmarks' : 'Save Company'}
             </button>
           )}

@@ -243,6 +243,7 @@ const SavedPage = ({
             aria-label="Bookmarked company list"
             className="animate-fade-up animate-delay-200"
           >
+            <h2 className="sr-only">Bookmarked Companies</h2>
             {sortedCompanies.length > 0 ? (
               <div className="space-y-4">
                 {sortedCompanies.map((company) => (
@@ -252,6 +253,7 @@ const SavedPage = ({
                     onViewDetails={setSelectedCompany}
                     isSaved={isSaved(company.company_number)}
                     onToggleSave={onToggleSave}
+                    headingLevel="h3"
                     darkMode={darkMode}
                   />
                 ))}
