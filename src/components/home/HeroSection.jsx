@@ -1,10 +1,47 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, BarChart3, Search, Sparkles, X } from 'lucide-react';
+import useCompanySearch from '../../hooks/useCompanySearch';
+import SearchSuggestions from '../search/SearchSuggestions';
 
-const HeroSection = ({ totalCompanies, sampleQueries, loading, darkMode }) => {
+const HeroSection = ({
+  companies = [],
+  totalCompanies,
+  sampleQueries,
+  loading,
+  darkMode,
+}) => {
   const navigate = useNavigate();
-  const [quickQuery, setQuickQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const [dismissed, setDismissed] = useState(false);
+  const searchBoxRef = useRef(null);
+
+  const {
+    search: quickQuery,
+    setSearch: setQuickQuery,
+    showSuggestions,
+    setShowSuggestions,
+    suggestions,
+    clearSearch,
+  } = useCompanySearch(companies);
+
+  const isDropdownVisible =
+    showSuggestions && !dismissed && suggestions.length > 0;
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        searchBoxRef.current &&
+        !searchBoxRef.current.contains(event.target)
+      ) {
+        setDismissed(true);
+        setActiveIndex(-1);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const headingClass = darkMode ? 'text-[#A7D7B5]' : 'text-[#164E3B]';
   const mutedTextClass = darkMode ? 'text-gray-300' : 'text-[#4B6358]';
@@ -15,35 +52,79 @@ const HeroSection = ({ totalCompanies, sampleQueries, loading, darkMode }) => {
     ? 'border-[#365744] bg-[#101C17] text-white placeholder:text-gray-400'
     : 'border-[#D7EADF] bg-[#F7FAF8] text-[#19352A] placeholder:text-[#718078]';
 
-  const handleQuickSearch = (event) => {
-    event.preventDefault();
-    const trimmed = quickQuery.trim();
+  const navigateWithQuery = (query) => {
+    const trimmed = query.trim();
+    setDismissed(true);
+    setActiveIndex(-1);
+    setShowSuggestions(false);
     navigate(trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : '/search');
   };
 
+  const handleQuickSearch = (event) => {
+    event.preventDefault();
+    if (isDropdownVisible && activeIndex >= 0 && suggestions[activeIndex]) {
+      navigateWithQuery(suggestions[activeIndex].name);
+      return;
+    }
+    navigateWithQuery(quickQuery);
+  };
+
+  const handleInputChange = (event) => {
+    setDismissed(false);
+    setActiveIndex(-1);
+    setQuickQuery(event.target.value);
+    setShowSuggestions(true);
+  };
+
+  const handleInputKeyDown = (event) => {
+    if (event.key === 'ArrowDown' && isDropdownVisible) {
+      event.preventDefault();
+      setActiveIndex((prev) =>
+        prev < suggestions.length - 1 ? prev + 1 : 0
+      );
+      return;
+    }
+
+    if (event.key === 'ArrowUp' && isDropdownVisible) {
+      event.preventDefault();
+      setActiveIndex((prev) =>
+        prev > 0 ? prev - 1 : suggestions.length - 1
+      );
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      if (isDropdownVisible) {
+        setDismissed(true);
+        setActiveIndex(-1);
+      } else {
+        setActiveIndex(-1);
+        clearSearch();
+      }
+    }
+  };
+
   const handleChipClick = (query) => {
-    navigate(`/search?q=${encodeURIComponent(query)}`);
+    navigateWithQuery(query);
   };
 
   return (
     <section
-      className={`animate-fade-up relative overflow-hidden rounded-3xl border px-5 py-12 shadow-sm sm:px-10 sm:py-16 lg:px-14 lg:py-20 ${surfaceClass}`}
+      className={`animate-fade-up relative z-10 rounded-3xl border px-5 py-12 shadow-sm sm:px-10 sm:py-16 lg:px-14 lg:py-20 ${surfaceClass}`}
     >
-      {/* Subtle SaaS dot grid & radial accents */}
+      {/* Clipped background wrapper so search suggestions dropdown never clips */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 ${
-          darkMode ? 'hero-grid-dark' : 'hero-grid-light'
-        }`}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#A7D7B5]/20 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#D6A84F]/15 blur-3xl"
-      />
+        className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl"
+      >
+        <div
+          className={`absolute inset-0 ${
+            darkMode ? 'hero-grid-dark' : 'hero-grid-light'
+          }`}
+        />
+        <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#A7D7B5]/20 blur-3xl" />
+        <div className="absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#D6A84F]/15 blur-3xl" />
+      </div>
 
       <div className="relative mx-auto max-w-3xl text-center">
         {/* Status badge */}
@@ -80,54 +161,82 @@ const HeroSection = ({ totalCompanies, sampleQueries, loading, darkMode }) => {
           analytics, bookmarks, and instant exports.
         </p>
 
-        {/* Prominent search CTA */}
-        <form
-          onSubmit={handleQuickSearch}
-          className={`mx-auto mt-8 flex max-w-2xl flex-col gap-3 rounded-2xl border p-2.5 shadow-md transition-shadow duration-300 focus-within:shadow-lg sm:flex-row ${
-            darkMode
-              ? 'border-[#365744] bg-[#101C17]/95'
-              : 'border-[#D7EADF] bg-white'
-          }`}
-        >
-          <div className="relative flex-1">
-            <Search
-              size={19}
-              aria-hidden="true"
-              className={`absolute left-3.5 top-1/2 -translate-y-1/2 ${headingClass}`}
-            />
-
-            <input
-              type="text"
-              value={quickQuery}
-              onChange={(event) => setQuickQuery(event.target.value)}
-              aria-label="Quick company search"
-              placeholder="Search company name, previous name, CIN or LLPIN..."
-              className={`w-full rounded-xl border py-3.5 pl-11 pr-10 text-sm outline-none transition focus:ring-2 focus:ring-[#A7D7B5] ${inputClass}`}
-            />
-
-            {quickQuery && (
-              <button
-                type="button"
-                onClick={() => setQuickQuery('')}
-                aria-label="Clear quick search"
-                className={`absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-0.5 transition ${mutedTextClass} hover:opacity-80`}
-              >
-                <X size={16} />
-              </button>
-            )}
-          </div>
-
-          <button
-            type="submit"
-            className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#164E3B] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#103D2E] hover:shadow-md"
+        {/* Prominent search CTA with live matching suggestions */}
+        <div ref={searchBoxRef} className="relative mx-auto mt-8 max-w-2xl text-left">
+          <form
+            onSubmit={handleQuickSearch}
+            className={`flex flex-col gap-3 rounded-2xl border p-2.5 shadow-md transition-shadow duration-300 focus-within:shadow-lg sm:flex-row ${
+              darkMode
+                ? 'border-[#365744] bg-[#101C17]/95'
+                : 'border-[#D7EADF] bg-white'
+            }`}
           >
-            Search Companies
-            <ArrowRight
-              size={17}
-              className="transition-transform duration-200 group-hover:translate-x-0.5"
-            />
-          </button>
-        </form>
+            <div className="relative flex-1">
+              <Search
+                size={19}
+                aria-hidden="true"
+                className={`absolute left-3.5 top-1/2 -translate-y-1/2 ${headingClass}`}
+              />
+
+              <input
+                type="text"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={isDropdownVisible}
+                aria-controls="search-suggestions-list"
+                aria-activedescendant={
+                  isDropdownVisible && activeIndex >= 0
+                    ? `search-suggestion-${activeIndex}`
+                    : undefined
+                }
+                value={quickQuery}
+                onChange={handleInputChange}
+                onFocus={() => {
+                  setDismissed(false);
+                  setShowSuggestions(true);
+                }}
+                onKeyDown={handleInputKeyDown}
+                aria-label="Quick company search"
+                placeholder="Search company name, previous name, CIN or LLPIN..."
+                className={`w-full rounded-xl border py-3.5 pl-11 pr-10 text-sm outline-none transition focus:ring-2 focus:ring-[#A7D7B5] ${inputClass}`}
+              />
+
+              {quickQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveIndex(-1);
+                    setDismissed(false);
+                    clearSearch();
+                  }}
+                  aria-label="Clear quick search"
+                  className={`absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-0.5 transition ${mutedTextClass} hover:opacity-80`}
+                >
+                  <X size={16} />
+                </button>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              className="group inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#164E3B] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#103D2E] hover:shadow-md"
+            >
+              Search Companies
+              <ArrowRight
+                size={17}
+                className="transition-transform duration-200 group-hover:translate-x-0.5"
+              />
+            </button>
+          </form>
+
+          <SearchSuggestions
+            suggestions={suggestions}
+            visible={isDropdownVisible}
+            activeIndex={activeIndex}
+            onSelect={navigateWithQuery}
+            darkMode={darkMode}
+          />
+        </div>
 
         {/* Secondary CTA + dynamic example chips */}
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm">
