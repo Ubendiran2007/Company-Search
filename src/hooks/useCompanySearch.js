@@ -2,10 +2,10 @@ import { useCallback, useMemo, useState } from 'react';
 import { searchCompanies } from '../utils/searchCompanies';
 
 const MAX_SUGGESTIONS = 5;
-const MIN_SUGGESTION_LENGTH = 2;
+const MIN_SUGGESTION_LENGTH = 1;
 
-const useCompanySearch = (companies) => {
-  const [search, setSearch] = useState('');
+const useCompanySearch = (companies, initialQuery = '') => {
+  const [search, setSearch] = useState(initialQuery);
   const [showSuggestions, setShowSuggestions] = useState(false);
 
   const matchingCompanies = useMemo(() => {

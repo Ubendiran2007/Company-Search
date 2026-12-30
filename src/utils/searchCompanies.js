@@ -10,7 +10,7 @@ const FUSE_OPTIONS = {
   ],
   threshold: 0.35,
   ignoreLocation: true,
-  minMatchCharLength: 2,
+  minMatchCharLength: 1,
 };
 
 const getFuseInstance = (companies) => {

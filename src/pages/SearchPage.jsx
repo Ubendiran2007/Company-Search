@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search, Sparkles } from 'lucide-react';
 
@@ -26,10 +26,11 @@ const SearchPage = ({
   darkMode,
 }) => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialQueryApplied = useRef(false);
+  const urlQuery = searchParams.get('q') ?? '';
+  const [prevUrlQuery, setPrevUrlQuery] = useState(urlQuery);
 
   const { recentSearches, addRecentSearch, clearRecentSearches } =
-    useRecentSearches();
+    useRecentSearches(urlQuery);
 
   const {
     search,
@@ -39,7 +40,7 @@ const SearchPage = ({
     matchingCompanies,
     suggestions,
     clearSearch,
-  } = useCompanySearch(companies);
+  } = useCompanySearch(companies, urlQuery);
 
   const {
     state,
@@ -65,16 +66,14 @@ const SearchPage = ({
 
   const [selectedCompany, setSelectedCompany] = useState(null);
 
-  // Sync incoming ?q= query parameter from Home page CTA
-  useEffect(() => {
-    const queryParam = searchParams.get('q');
-    if (queryParam && !initialQueryApplied.current) {
-      initialQueryApplied.current = true;
-      setSearch(queryParam);
-      addRecentSearch(queryParam);
-      resetPage();
-    }
-  }, [searchParams, setSearch, addRecentSearch, resetPage]);
+  // Sync search state whenever the URL ?q= parameter changes externally
+  // (e.g., navigation from HomePage, sample chips, or browser Back/Forward)
+  if (urlQuery !== prevUrlQuery) {
+    setPrevUrlQuery(urlQuery);
+    setSearch(urlQuery);
+    setShowSuggestions(false);
+    resetPage();
+  }
 
   const hasActiveFilters =
     search.trim() !== '' || state !== '' || status !== '';
@@ -100,17 +99,21 @@ const SearchPage = ({
   };
 
   const handleSearchSubmit = (value) => {
+    const trimmed = value.trim();
     setSearch(value);
     resetPage();
     setShowSuggestions(false);
     addRecentSearch(value);
+    setPrevUrlQuery(trimmed);
+    setSearchParams(trimmed ? { q: trimmed } : {}, { replace: true });
   };
 
   const handleClearSearch = () => {
     clearSearch();
     resetPage();
+    setPrevUrlQuery('');
     if (searchParams.has('q')) {
-      setSearchParams({});
+      setSearchParams({}, { replace: true });
     }
   };
 
@@ -133,8 +136,9 @@ const SearchPage = ({
     clearSearch();
     clearFilterValues();
     resetPage();
+    setPrevUrlQuery('');
     if (searchParams.has('q')) {
-      setSearchParams({});
+      setSearchParams({}, { replace: true });
     }
   };
 

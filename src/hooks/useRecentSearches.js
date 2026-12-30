@@ -2,8 +2,11 @@ import { useCallback, useState } from 'react';
 
 const MAX_RECENT_SEARCHES = 5;
 
-const useRecentSearches = () => {
-  const [recentSearches, setRecentSearches] = useState([]);
+const useRecentSearches = (initialQuery = '') => {
+  const [recentSearches, setRecentSearches] = useState(() => {
+    const trimmed = initialQuery.trim();
+    return trimmed ? [trimmed] : [];
+  });
 
   const addRecentSearch = useCallback((value) => {
     const trimmedValue = value.trim();
