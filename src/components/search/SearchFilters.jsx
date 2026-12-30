@@ -1,4 +1,5 @@
 import { MapPin, ShieldCheck, SlidersHorizontal, X } from 'lucide-react';
+import FilterSelect from './FilterSelect';
 
 const SearchFilters = ({
   search = '',
@@ -16,11 +17,7 @@ const SearchFilters = ({
   darkMode,
 }) => {
   const headingClass = darkMode ? 'text-[#A7D7B5]' : 'text-[#164E3B]';
-  const bodyTextClass = darkMode ? 'text-gray-200' : 'text-[#19352A]';
   const mutedTextClass = darkMode ? 'text-gray-400' : 'text-[#5A7065]';
-  const inputClass = darkMode
-    ? 'border-[#365744] bg-[#101C17] text-white focus:border-[#A7D7B5]'
-    : 'border-[#D7EADF] bg-[#F7FAF8]/60 text-[#19352A] focus:border-[#164E3B] focus:bg-white';
   const chipClass = darkMode
     ? 'border-[#365744] bg-[#22392D] text-[#A7D7B5]'
     : 'border-[#A7D7B5]/80 bg-[#E8F3EC] text-[#164E3B]';
@@ -57,55 +54,27 @@ const SearchFilters = ({
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
-          <label
-            htmlFor="state-filter"
-            className={`mb-2 flex items-center gap-1.5 text-sm font-medium ${bodyTextClass}`}
-          >
-            <MapPin size={15} className="text-[#78A98A]" />
-            Filter by State
-          </label>
+        <FilterSelect
+          id="state-filter"
+          label="Filter by State"
+          icon={MapPin}
+          value={state}
+          onChange={onStateChange}
+          options={states}
+          allLabel={`All States (${states.length})`}
+          darkMode={darkMode}
+        />
 
-          <select
-            id="state-filter"
-            value={state}
-            onChange={(e) => onStateChange(e.target.value)}
-            className={`w-full rounded-xl border px-3.5 py-3 text-sm outline-none transition focus:ring-2 focus:ring-[#A7D7B5]/70 ${inputClass}`}
-          >
-            <option value="">All States ({states.length})</option>
-
-            {states.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label
-            htmlFor="status-filter"
-            className={`mb-2 flex items-center gap-1.5 text-sm font-medium ${bodyTextClass}`}
-          >
-            <ShieldCheck size={15} className="text-[#78A98A]" />
-            Filter by Status
-          </label>
-
-          <select
-            id="status-filter"
-            value={status}
-            onChange={(e) => onStatusChange(e.target.value)}
-            className={`w-full rounded-xl border px-3.5 py-3 text-sm outline-none transition focus:ring-2 focus:ring-[#A7D7B5]/70 ${inputClass}`}
-          >
-            <option value="">All Statuses ({statuses.length})</option>
-
-            {statuses.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
-        </div>
+        <FilterSelect
+          id="status-filter"
+          label="Filter by Status"
+          icon={ShieldCheck}
+          value={status}
+          onChange={onStatusChange}
+          options={statuses}
+          allLabel={`All Statuses (${statuses.length})`}
+          darkMode={darkMode}
+        />
       </div>
 
       {/* Active filter indicators */}

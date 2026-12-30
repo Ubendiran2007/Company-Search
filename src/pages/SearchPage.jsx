@@ -175,7 +175,7 @@ const SearchPage = ({
 
       {/* SEARCH & FILTER WORKSPACE */}
       <section
-        className={`animate-fade-up animate-delay-100 rounded-3xl border p-5 shadow-sm sm:p-8 ${cardClass}`}
+        className={`animate-fade-up animate-delay-100 relative z-20 rounded-3xl border p-5 shadow-sm sm:p-8 ${cardClass}`}
       >
         <div className="mb-5">
           <h2 className={`text-lg font-bold ${headingClass}`}>
