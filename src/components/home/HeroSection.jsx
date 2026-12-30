@@ -110,7 +110,7 @@ const HeroSection = ({
 
   return (
     <section
-      className={`animate-fade-up relative z-10 rounded-3xl border px-5 py-12 shadow-sm sm:px-10 sm:py-16 lg:px-14 lg:py-20 ${surfaceClass}`}
+      className={`animate-fade-up relative z-10 rounded-3xl border px-5 py-8 shadow-sm sm:px-10 sm:py-10 lg:px-14 lg:py-12 ${surfaceClass}`}
     >
       {/* Clipped background wrapper so search suggestions dropdown never clips */}
       <div
@@ -142,7 +142,7 @@ const HeroSection = ({
 
         {/* Headline */}
         <h1
-          className={`mt-6 text-3xl font-extrabold leading-[1.15] tracking-tight sm:text-5xl lg:text-6xl ${headingClass}`}
+          className={`mt-4 text-3xl font-extrabold leading-[1.15] tracking-tight sm:text-4xl lg:text-5xl ${headingClass}`}
         >
           Discover Indian Companies{' '}
           <span className="block text-[#78A98A]">With Clarity &amp; Speed</span>
@@ -150,7 +150,7 @@ const HeroSection = ({
 
         {/* Supporting copy */}
         <p
-          className={`mx-auto mt-5 max-w-2xl text-sm leading-7 sm:text-base sm:leading-8 ${mutedTextClass}`}
+          className={`mx-auto mt-3.5 max-w-2xl text-sm leading-6 sm:text-base sm:leading-7 ${mutedTextClass}`}
         >
           Search{' '}
           <strong className={headingClass}>
@@ -162,7 +162,7 @@ const HeroSection = ({
         </p>
 
         {/* Prominent search CTA with live matching suggestions */}
-        <div ref={searchBoxRef} className="relative mx-auto mt-8 max-w-2xl text-left">
+        <div ref={searchBoxRef} className="relative mx-auto mt-6 max-w-2xl text-left">
           <form
             onSubmit={handleQuickSearch}
             className={`flex flex-col gap-3 rounded-2xl border p-2.5 shadow-md transition-shadow duration-300 focus-within:shadow-lg sm:flex-row ${

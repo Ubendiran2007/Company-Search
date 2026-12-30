@@ -21,7 +21,7 @@ const SearchSuggestions = ({
         id="search-suggestions-list"
         role="listbox"
         aria-label="Company search suggestions"
-        className={`absolute mt-2 max-h-72 w-full overflow-y-auto overflow-x-hidden rounded-2xl border shadow-xl ${
+        className={`absolute mt-2 max-h-60 w-full overflow-y-auto overflow-x-hidden rounded-2xl border shadow-xl sm:max-h-64 ${
           darkMode
             ? 'border-[#365744] bg-[#172820]'
             : 'border-[#D7EADF] bg-white'
