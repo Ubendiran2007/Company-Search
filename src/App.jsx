@@ -18,12 +18,37 @@ const SavedPage = lazy(() => import('./pages/SavedPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
-const ROUTE_TITLES = {
-  '/': 'CompanySearch — Indian Company Directory',
-  '/search': 'Search Companies | CompanySearch',
-  '/analytics': 'Analytics Dashboard | CompanySearch',
-  '/saved': 'Saved Companies | CompanySearch',
-  '/about': 'About | CompanySearch',
+const ROUTE_META = {
+  '/': {
+    title: 'CompanySearch — Indian Company Directory',
+    description:
+      'Search, filter, analyze, bookmark, and export Indian company and LLP records by name, previous name, CIN, or LLPIN.',
+  },
+  '/search': {
+    title: 'Search Companies | CompanySearch',
+    description:
+      'Search Indian companies and LLPs with exact CIN/LLPIN lookup, Fuse.js fuzzy matching, state and status filters, sorting, and CSV/PDF exports.',
+  },
+  '/analytics': {
+    title: 'Analytics Dashboard | CompanySearch',
+    description:
+      'Explore live Indian company statistics including status distribution, incorporation trends by decade, top states, and paid-up capital analysis.',
+  },
+  '/saved': {
+    title: 'Saved Companies | CompanySearch',
+    description:
+      'Manage, search, sort, and export your bookmarked Indian company shortlist stored locally in your browser.',
+  },
+  '/about': {
+    title: 'About | CompanySearch',
+    description:
+      'Learn about CompanySearch, its SRP React architecture, dataset schema, user workflow, and verified technology stack.',
+  },
+};
+
+const NOT_FOUND_META = {
+  title: 'Page Not Found | CompanySearch',
+  description: 'The requested page could not be found on CompanySearch.',
 };
 
 const RouteEffects = () => {
@@ -31,8 +56,13 @@ const RouteEffects = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title =
-      ROUTE_TITLES[pathname] || 'Page Not Found | CompanySearch';
+    const meta = ROUTE_META[pathname] || NOT_FOUND_META;
+    document.title = meta.title;
+
+    const descriptionTag = document.querySelector('meta[name="description"]');
+    if (descriptionTag) {
+      descriptionTag.setAttribute('content', meta.description);
+    }
   }, [pathname]);
 
   return null;
