@@ -59,12 +59,13 @@ export const searchCompanies = (companies, query) => {
     )
   );
 
-  // 4. Cached fuzzy search (exact matches excluded via seen set)
-  const fuse = getFuseInstance(companies);
-  const fuzzyMatches = fuse
-    .search(searchTerm)
-    .map((result) => result.item)
-    .filter((company) => !seen.has(company.company_number));
+  // Return exact matches only so full-name / CIN / previous-name lookups
+  // are never polluted by unrelated fuzzy matches sharing "Limited" / "Pvt Ltd"
+  if (exactResults.length > 0) {
+    return exactResults;
+  }
 
-  return [...exactResults, ...fuzzyMatches];
+  // 4. Cached fuzzy search for partial queries, typos, and short prefixes
+  const fuse = getFuseInstance(companies);
+  return fuse.search(searchTerm).map((result) => result.item);
 };
