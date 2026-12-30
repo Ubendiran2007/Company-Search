@@ -1,0 +1,131 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+@import "tailwindcss";
+
+:root {
+  font-family: 'Poppins', sans-serif;
+
+  --color-white: #FFFFFF;
+  --color-dark-green: #164E3B;
+  --color-light-green: #A7D7B5;
+  --color-gold: #D6A84F;
+
+  --color-background: #F7FAF8;
+  --color-text: #19352A;
+  --color-muted: #718078;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background-color: var(--color-background);
+  color: var(--color-text);
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-light-green);
+  outline-offset: 2px;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-delay-100 {
+  animation-delay: 100ms;
+}
+
+.animate-delay-200 {
+  animation-delay: 200ms;
+}
+
+.animate-delay-300 {
+  animation-delay: 300ms;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-light {
+  background: linear-gradient(90deg, #e8f3ec 25%, #f4faf6 50%, #e8f3ec 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+.skeleton-light-muted {
+  background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+.skeleton-dark {
+  background: linear-gradient(90deg, #22392d 25%, #2d4c3c 50%, #22392d 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+.skeleton-dark-muted {
+  background: linear-gradient(90deg, #101c17 25%, #1a2d25 50%, #101c17 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+.hero-grid-light {
+  background-image: radial-gradient(rgba(22, 78, 59, 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.hero-grid-dark {
+  background-image: radial-gradient(rgba(167, 215, 181, 0.1) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-fade-up,
+  .skeleton-light,
+  .skeleton-light-muted,
+  .skeleton-dark,
+  .skeleton-dark-muted {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
